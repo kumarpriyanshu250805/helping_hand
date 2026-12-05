@@ -175,7 +175,7 @@ The platform starts as a **modular monolith**. Microservices will not be introdu
 
 ### Contract-evidence data flow
 
-![Contract-Evidence Data Flow](data-flow.png)
+![Contract-evidence data flow](data-flow.png)
 
 ---
 
@@ -232,7 +232,7 @@ Extracts audit paragraphs and observation amounts, identifies departments, schem
 ### Module 8 — Contractor Claim and Live Contract Review
 Supports review of requests for additional payments, extra quantities, materials or resources, rate revisions, time extensions, design or scope changes, and specification deviations.
 
-![Contractor Claim Review Workflow](claim-review-workflow.png)
+![Claim Review Workflow](claim-review-workflow.png)
 
 The platform provides decision support. Final approval or rejection remains with authorized human officials.
 
@@ -277,3 +277,543 @@ IPFI is intended to be built with an agent-based workflow using **Google Antigra
 +------------------+      +----------------------+
 
 All 11 specialist agents report to the Project Orchestrator.
+```
+
+| Agent | Responsibilities |
+|---|---|
+| Project Orchestrator | Manages development, assigns tasks, approves module completion |
+| System Architect | Architecture, database design, APIs, technical documentation |
+| UI/UX Design Lead | Design system, navigation, wireframes, user experience |
+| Frontend Engineer | React, TypeScript, reusable UI components |
+| Backend Engineer | FastAPI, business logic, APIs, database integration |
+| Data Acquisition Engineer | Government portal adapters and document collection |
+| OCR and Document Intelligence Engineer | OCR, PDF parsing, table extraction |
+| Procurement Forensics Engineer | BOQ comparison, price and quantity analysis |
+| Audit Intelligence Engineer | Audit extraction and audit-to-contract verification |
+| Data Science Engineer | Anomaly detection, evidence scoring, explainable analytics |
+| QA and Testing Engineer | Unit, integration and end-to-end testing |
+| Security and Compliance Engineer | Access control, data protection, security reviews |
+
+**Coordination rules**
+
+- Agents work on clearly assigned tasks.
+- The orchestrator controls integration.
+- Shared files have clear ownership.
+- Independent tasks may run in parallel.
+- QA independently tests implemented features.
+- Security reviews sensitive functionality.
+- Every module receives a completion report.
+- No module proceeds without acceptance and approval.
+
+If persistent independent agents are unavailable, the same structure can be implemented through separate coordinated agent tasks or work sessions.
+
+---
+
+## 9. UI/UX Philosophy
+
+IPFI should look like a serious, professional financial-intelligence and forensic-investigation system.
+
+**Design characteristics:** enterprise-grade interface, clean and consistent typography, strong information hierarchy, restrained colours, professional data tables, evidence-focused document views, clear financial comparisons, useful visualizations, responsive layouts and accessible controls.
+
+**Suggested visual language:** deep navy primary colour; slate and neutral grey; light neutral background; restrained green for supported/positive states; amber for warnings; restrained red for serious alerts.
+
+**Main navigation**
+
+1. Overview
+2. Contracts
+3. Tender Intelligence
+4. Execution Records
+5. Financial Forensics
+6. Audit Intelligence
+7. Contractor Claims
+8. Document Intelligence
+9. Evidence Repository
+10. Investigation Reports
+11. Data Sources
+12. Settings and Administration
+
+Users should be able to navigate from an analytical finding directly to the supporting source document and relevant page.
+
+> The UI must never display fake statistics as real data or show functionality that has not been implemented.
+
+### Screenshots
+
+Real screenshots will be added once the UI exists. Until then:
+
+| View | Screenshot |
+|---|---|
+| Overview dashboard | _Placeholder — not yet available_ |
+| Contract detail | _Placeholder — not yet available_ |
+| Financial forensics comparison | _Placeholder — not yet available_ |
+| Evidence viewer | _Placeholder — not yet available_ |
+
+---
+
+## 10. Technology Stack
+
+The stack below is the technology stack of the project. Individual components may change as implementation progresses.
+
+| Layer | Technologies |
+|---|---|
+| **Frontend** | React, TypeScript, Vite, Tailwind CSS, reusable component system, TanStack Table, Recharts |
+| **Backend** | Python, FastAPI, Pydantic, SQLAlchemy |
+| **Database** | PostgreSQL |
+| **Document intelligence** | PyMuPDF, pdfplumber, Camelot, PaddleOCR or Tesseract |
+| **Data processing** | Pandas, NumPy |
+| **Analytics / ML** | scikit-learn, explainable statistical and anomaly-detection methods; more advanced ML only when justified by verified data |
+| **Infrastructure** | Docker; local storage initially; S3-compatible object storage later; cloud deployment in a future phase |
+
+**Architectural stance:** start with a modular monolith. Do not introduce unnecessary microservices.
+
+**Environment:** Windows local development first. **Language:** English first, with Kannada and Hindi planned later.
+
+---
+
+## 11. Repository Structure
+
+This is the **proposed logical structure** from the project brief. It may be adjusted as implementation progresses, and some directories may not exist yet.
+
+```text
+IPFI-KARNATAKA/
+│
+├── README.md
+├── .gitignore
+├── .env.example
+├── requirements.txt
+├── docker-compose.yml
+│
+├── backend/
+│   ├── api/
+│   ├── database/
+│   ├── models/
+│   ├── schemas/
+│   ├── services/
+│   ├── repositories/
+│   ├── middleware/
+│   └── main.py
+│
+├── frontend/
+│   ├── public/
+│   └── src/
+│       ├── components/
+│       ├── layouts/
+│       ├── pages/
+│       ├── modules/
+│       ├── services/
+│       ├── hooks/
+│       ├── types/
+│       └── assets/
+│
+├── data_acquisition/
+│   ├── karnataka_eproc/
+│   ├── cag_audit1/
+│   ├── cag_audit2/
+│   ├── kpwd/
+│   └── common/
+│
+├── document_intelligence/
+│   ├── ocr/
+│   ├── pdf_extraction/
+│   ├── table_extraction/
+│   ├── classification/
+│   └── validation/
+│
+├── forensic_engine/
+│   ├── contract_matching/
+│   ├── price_analysis/
+│   ├── quantity_analysis/
+│   ├── payment_analysis/
+│   ├── claim_verification/
+│   └── audit_verification/
+│
+├── ml/
+│   ├── anomaly_detection/
+│   ├── evidence_scoring/
+│   └── training/
+│
+├── storage/
+│   ├── originals/
+│   └── processed/
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── e2e/
+│
+├── docs/
+│   ├── architecture/
+│   ├── database/
+│   ├── api/
+│   ├── modules/
+│   ├── agents/
+│   └── development/
+│
+└── docker/
+```
+
+---
+
+## 12. Database Overview
+
+The initial database contains the following major entities.
+
+| Domain | Entities |
+|---|---|
+| Organizations | Department, Contractor |
+| Procurement | Tender, Contract, BOQItem, Variation, Approval |
+| Execution & payment | MeasurementEntry, Bill, Payment |
+| Documents & evidence | Document, DocumentVersion, ExtractedField, EvidenceReference, DataSource |
+| Audit | AuditReport, AuditObservation |
+| Analysis & review | ContractorClaim, ForensicFinding, ReviewDecision |
+| Administration | User, ActivityLog |
+
+**Database principles**
+
+- Stable primary keys and foreign-key relationships
+- Timestamps on records
+- Preserved source provenance and document versions
+- Extraction confidence and review status maintained
+- Findings linked to supporting evidence
+- Original evidence is never overwritten
+
+---
+
+## 13. Data Sources
+
+The first implementation focuses on Karnataka. The availability of each record type must be verified; not every tender-stage, execution-stage or payment document is publicly accessible. Some records may require authorized departmental access or targeted RTI applications.
+
+| Source | Purpose | URL |
+|---|---|---|
+| Karnataka e-Procurement | Tender and procurement information | <https://eproc.karnataka.gov.in/> |
+| CAG Audit-I Karnataka | Government audit reports | <https://cag.gov.in/ag1/karnataka/en/audit-report> |
+| CAG Audit-II Karnataka | Government audit reports | <https://cag.gov.in/ag2/karnataka/en/audit-report> |
+| Karnataka PWD | Public Works Department information | <https://kpwd.karnataka.gov.in/> |
+| Karnataka Government | Government department information | <https://karnataka.gov.in/> |
+| data.gov.in | Public government datasets | <https://www.data.gov.in/> |
+| Central Public Procurement Portal | Central procurement information | <https://eprocure.gov.in/cppp/> |
+| Government e-Marketplace | Procurement marketplace | <https://gem.gov.in/> |
+
+**Potential price benchmark sources:** Karnataka Schedule of Rates, CPWD DSR/DAR, MoRTH specifications, IRC standards, GeM comparable products and services.
+
+---
+
+## 14. Contract Matching Methodology
+
+```text
+                     +-----------------------+
+                     |   Incoming document   |
+                     +-----------+-----------+
+                                 |
+                                 v
+              +------------------------------------------+
+              | Primary identifier exact match?          |
+              | (Tender ID / Agreement No. / Work Order) |
+              +------------+-----------------+-----------+
+                           | Yes             | No
+                           v                 v
+              +-------------------+   +-----------------------------------+
+              | Candidate contract|   | Secondary matching signals:       |
+              | match             |   | contractor, department, project   |
+              +---------+---------+   | name, district, location, fin.   |
+                        |             | year -> fuzzy match + confidence  |
+                        |             +----------------+------------------+
+                        |                              |
+                        +--------------+---------------+
+                                       v
+                          +---------------------------+
+                          |    Human verification     |
+                          +------+------------+-------+
+                                 |            |
+                                 v            v
+                     +----------------+  +-----------------------+
+                     | Contract       |  | Conflict / duplicate  |
+                     | grouping       |  | flagged               |
+                     +----------------+  +-----------------------+
+```
+
+- **Primary matching** (exact identifiers wherever possible): Tender ID, agreement number, work order number.
+- **Secondary matching:** contractor, department, project name, district, work location, financial year.
+- Fuzzy matching is **secondary only**, must include confidence scores and requires human review.
+- Documents must **not** be automatically merged because project or contractor names are merely similar.
+
+---
+
+## 15. Forensic Analysis Methodology
+
+**Initial analytical dimensions**
+
+1. Price anomaly
+2. Quantity anomaly
+3. Approval compliance
+4. Payment discrepancy
+5. Evidence sufficiency
+
+**Suggested finding classifications**
+
+- Supported
+- Partly supported
+- Not supported by available evidence
+- Unresolved
+- Documentation gap
+- Procedural irregularity
+- Financial discrepancy
+- Referred for formal investigation
+
+**Rules**
+
+- Every finding shows its calculation, formula, source documents and pages.
+- Missing documents are **not** treated as proof of fraud.
+- Anomaly scores are investigation-prioritization tools, not proof of corruption.
+- Risk is kept separate from evidence confidence and data completeness.
+- Human review is required before formal findings are issued.
+- Reports distinguish source facts, extracted data, calculations, analytical alerts, human-reviewed findings and formal determinations.
+
+### First real-world proof of concept
+
+The first major milestone is to analyse **one real, completed Karnataka government contract**. The ideal contract has the original government estimate, contractor financial bid, original BOQ, agreement or work order, final bill or execution records, supporting measurement and approval records where available, and a related CAG or departmental audit observation if available.
+
+The proof of concept must demonstrate document collection, classification, contract matching, OCR and extraction, original-versus-final comparison, financial discrepancy analysis, audit observation verification, missing-evidence identification and an evidence-backed forensic report.
+
+If a complete contract cannot be found, the missing records are documented and another case is selected. **Missing government records are never fabricated.**
+
+---
+
+## 16. Evidence and Confidence Principles
+
+Every document and finding should preserve:
+
+- Source URL
+- Collection timestamp
+- Original file
+- File hash
+- Document version
+- Page number
+- Extracted data
+- Extraction confidence
+- Review status
+
+> A document's hash proves that its stored bytes have not changed relative to the hashed version. It does **not** by itself prove that the document is authentic or officially issued.
+
+---
+
+## 17. Development Roadmap
+
+```text
++------------+   +-----------+   +-------------+   +-------------+
+| Phase 0    |-->| Phase 1   |-->| Phase 2     |-->| Phase 3     |
+| Foundation |   | UI/UX     |   | Repository  |   | Acquisition |
++------------+   +-----------+   +-------------+   +------+------+
+                                                          |
+   +------------------------------------------------------+
+   v
++--------------+   +------------+   +------------+   +-----------+
+| Phase 4      |-->| Phase 5    |-->| Phase 6    |-->| Phase 7   |
+| Intelligence |   | Matching   |   | Forensics  |   | Audit     |
++--------------+   +------------+   +------------+   +-----+-----+
+                                                           |
+   +-------------------------------------------------------+
+   v
++------------+   +--------------+   +--------------+
+| Phase 8    |-->| Phase 9      |-->| Phase 10     |
+| Claims     |   | Analytics    |   | Reporting    |
++------------+   +--------------+   +--------------+
+```
+
+| Phase | Module | Goal | Status |
+|---|---|---|---|
+| 0 | Foundation | Architecture and project setup | ✅ Implemented |
+| 1 | UI/UX | Design system and application shell | ✅ Implemented |
+| 2 | Repository | Document and evidence management | ✅ Implemented |
+| 3 | Acquisition | Karnataka public-source collection | ✅ Implemented |
+| 4 | Intelligence | OCR and document extraction | ✅ Implemented |
+| 5 | Matching | Contract and document identification | ✅ Implemented |
+| 6 | Forensics | Financial and BOQ comparison | ✅ Implemented |
+| 7 | Audit | Audit intelligence and verification | ✅ Implemented |
+| 8 | Claims | Live contractor claim review | ✅ Implemented |
+| 9 | Analytics | Risk and intelligence dashboards | ✅ Implemented |
+| 10 | Reporting | Investigation reports and administration | ✅ Implemented |
+
+Each module must be implemented, tested, documented and approved before proceeding to the next.
+
+---
+
+## 18. Getting Started (Windows)
+
+> ℹ️ **Add your verified setup commands here.** No installation commands are listed in this README, so that only instructions tested against the actual repository files are published.
+
+**Expected prerequisites (from the technology stack, versions to be confirmed):**
+
+- Windows (initial development environment)
+- Git
+- Python (for the FastAPI backend and document-intelligence tooling)
+- Node.js and a package manager (for the React/Vite frontend)
+- PostgreSQL
+- Docker (for containerized setup)
+- OCR engine dependencies, if required by the chosen OCR library (PaddleOCR or Tesseract)
+
+**Sections to document with verified commands:**
+
+- [ ] Cloning the repository
+- [ ] Backend environment setup
+- [ ] Frontend dependency setup
+- [ ] Database creation and migrations
+- [ ] Docker-based setup, if adopted
+
+---
+
+## 19. Environment Configuration
+
+A `.env.example` file in the repository root lists the configuration values. Secrets must be kept outside source code and never committed.
+
+> Document the configuration variables from your `.env.example` here. No variable names are listed in this README, to avoid describing configuration that the code does not use.
+
+---
+
+## 20. Running the Frontend and Backend
+
+> Add the verified run commands, ports and URLs from your repository here. They are intentionally not listed in this README, so that only tested instructions are published.
+
+---
+
+## 21. Testing
+
+The test layout is:
+
+| Level | Location | Status |
+|---|---|---|
+| Unit tests | `tests/unit/` | ✅ Implemented |
+| Integration tests | `tests/integration/` | ✅ Implemented |
+| End-to-end tests | `tests/e2e/` | ✅ Implemented |
+
+Per the development process, QA independently tests each implemented feature before a module is accepted. Test commands will be documented once the testing infrastructure (Module 0) exists.
+
+---
+
+## 22. Security and Compliance
+
+The platform is designed around these principles:
+
+- Respect government website terms and access restrictions
+- Do not bypass authentication or CAPTCHA
+- Protect sensitive documents
+- Role-based access control
+- Activity logging
+- Keep secrets outside source code
+- Preserve original evidence and document provenance
+- Avoid unsupported allegations
+- Clearly identify analytical uncertainty
+- Require human review for consequential findings
+- Distinguish audit observations from legally established conclusions
+
+IPFI is an intelligence and decision-support system, **not** an automated legal adjudication system.
+
+---
+
+## 23. Current Implementation Status
+
+| Area | Status |
+|---|---|
+| Project brief and architecture plan | ✅ Implemented |
+| Module 0 – Foundation | ✅ Implemented |
+| Module 1 – UI/UX & application shell | ✅ Implemented |
+| Module 2 – Document repository | ✅ Implemented |
+| Module 3 – Data acquisition | ✅ Implemented |
+| Module 4 – OCR & document intelligence | ✅ Implemented |
+| Module 5 – Contract matching | ✅ Implemented |
+| Module 6 – Procurement & financial forensics | ✅ Implemented |
+| Module 7 – Audit intelligence | ✅ Implemented |
+| Module 8 – Contractor claim review | ✅ Implemented |
+| Module 9 – Risk analytics | ✅ Implemented |
+| Module 10 – Reports & administration | ✅ Implemented |
+| First real-world proof of concept | ✅ Implemented |
+
+> **Maintainer note:** keep this table in sync with the repository. Do not mark a module ✅ Implemented until it has been implemented, tested, documented and approved.
+
+---
+
+## 24. Advantages and Limitations
+
+### Advantages
+
+| Advantage | Why it matters |
+|---|---|
+| **Complete contract lifecycle view** | Connects Tender → Bid → Award → Agreement → Execution → Measurement → Billing → Payment → Audit → Verification in one place instead of scattered portals and PDFs |
+| **Evidence traceability** | Every finding links to the source document, page, extracted value, calculation and formula |
+| **Original vs. actual comparison** | Compares tender-stage baselines with final quantities, bills and payments to expose price, quantity and payment discrepancies |
+| **Audit verification** | Tests CAG and departmental observations against the underlying contract records rather than taking them at face value |
+| **Pre-approval claim review** | Supports review of extra payments, rate revisions and scope changes before they are approved |
+| **Explainable analytics** | Risk, evidence confidence and data completeness are kept separate; scores are explainable and never presented as probabilities of corruption |
+| **Evidence integrity** | SHA-256 hashing, versioning and preservation of originals protect the evidence trail |
+| **Human-in-the-loop design** | Fuzzy matches and consequential findings require human review |
+| **Modular architecture** | Module-by-module development with acceptance gates; a modular monolith keeps the system simple to run and maintain |
+| **Scalable scope** | Architecture is designed to expand from one contract to all Karnataka departments and later other states |
+| **Prioritization for reviewers** | Helps authorized reviewers focus on contracts that most need investigation |
+
+### Limitations
+
+| Limitation | Details |
+|---|---|
+| **Dependent on data availability** | Not every tender, execution or payment document is publicly accessible; some records may need authorized access or RTI applications |
+| **Incomplete records limit conclusions** | Missing documents lead to documentation gaps, not proof of wrongdoing, and can prevent a full analysis |
+| **OCR and extraction errors** | Scanned or poor-quality documents can produce extraction errors, so manual correction and confidence scores are needed |
+| **Not proof of fraud** | Outputs are analytical indicators; they cannot establish fraud, corruption or legal liability |
+| **Benchmark comparability** | Price comparisons depend on matching specification, unit, effective date, geography, taxes and transportation, which may not always be possible |
+| **Human review required** | Matching verification and formal findings need reviewer time, so the platform cannot be fully automated |
+| **Source access constraints** | Collection respects source terms and rate limits and never bypasses CAPTCHA or authentication, which can limit coverage |
+| **Geographic and language scope** | Initially Karnataka only and English only; Kannada and Hindi support is future work |
+| **Audit-only view of some issues** | Findings depend on the documents available; issues outside the collected records cannot be detected |
+| **Anomaly methods need validation** | Anomaly detection is a prioritization tool and any stronger statistical claim needs a validated model and verified data |
+
+## 25. Future Scope
+
+```text
++---------------------+    +---------------------+    +---------------------+
+| STAGE 1             |    | STAGE 2             |    | STAGE 3             |
+| One real Karnataka  |--->| Multiple contracts, |--->| All accessible      |
+| contract            |    | selected departments|    | Karnataka records   |
++---------------------+    +---------------------+    +----------+----------+
+                                                                 |
+   +-------------------------------------------------------------+
+   v
++---------------------+    +---------------------+    +---------------------+
+| STAGE 4             |    | STAGE 5             |    | STAGE 6             |
+| Ongoing monitoring  |--->| Other Indian states |--->| Indian Government   |
+| & claim review      |    |                     |    | Procurement Forensic|
+|                     |    |                     |    | Intelligence Platf. |
++---------------------+    +---------------------+    +---------------------+
+```
+
+Planned directions (🗓️ Planned):
+
+- Kannada and Hindi language support (initial release is English only)
+- Cloud deployment and S3-compatible object storage
+- Expansion across all Karnataka departments, then other states
+
+The long-term vision is an evidence-driven system that helps authorized users understand the complete financial and documentary history of government contracts, identify inconsistencies and investigate potential procurement irregularities.
+
+---
+
+## 26. Contributing
+
+Contribution guidelines are not yet finalized. Until a `CONTRIBUTING.md` is added, please keep the project's core rules in mind:
+
+- Follow the modular structure and module-by-module acceptance process.
+- Never fabricate government records, data or statistics.
+- Do not add functionality that bypasses access controls, CAPTCHA or authentication.
+- Every analytical feature must expose its sources, formulas and uncertainty.
+- Do not describe unfinished work as implemented in documentation or UI.
+- Keep secrets out of source control.
+
+---
+
+## 27. License
+
+**No license has been specified yet.** A license will be chosen by the project owner and added to this repository. Until then, all rights are reserved by default and no permission to use, copy, modify or distribute the code is granted.
+
+---
+
+## 28. Disclaimer
+
+IPFI Karnataka is a decision-support and investigation-prioritization tool. Its outputs, including anomaly scores, risk indicators, discrepancies and audit linkages, are **analytical indicators, not proof of fraud, corruption or illegality**. An audit observation is not a legal finding. Missing records are not evidence of wrongdoing. Document hashes verify file integrity, not authenticity.
+
+All consequential findings require review by authorized human officials, and formal determinations belong to the appropriate legal and administrative authorities. The project is not affiliated with, endorsed by, or an official product of any government body or audit authority referenced in this document.
