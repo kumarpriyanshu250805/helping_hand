@@ -77,7 +77,36 @@ The platform will collect government procurement documents, contract execution r
 
 The central idea is a unified system that can reconstruct the complete lifecycle of a government contract:
 
-![Contract Lifecycle](contract-lifecycle.png)
+```mermaid
+flowchart LR
+    subgraph PRE["📑 PROCUREMENT"]
+        direction LR
+        T["📝 Tender"] --> BID["💼 Bid"] --> AW["🏆 Award"] --> AG["📜 Agreement"]
+    end
+    subgraph EXE["🏗️ EXECUTION & PAYMENT"]
+        direction LR
+        EX["⚙️ Execution"] --> ME["📏 Measurement"] --> BI["🧾 Billing"] --> PA["💰 Payment"]
+    end
+    subgraph AUD["🔍 AUDIT & REVIEW"]
+        direction LR
+        AU["📊 Audit"] --> VE["✅ Verification"]
+    end
+    PRE ==> EXE ==> AUD
+    class T,BID,AW,AG blue
+    class EX,ME,BI,PA green
+    class AU,VE purple
+    style PRE fill:#eff6ff,stroke:#2563eb,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    style EXE fill:#f0fdf4,stroke:#16a34a,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    style AUD fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    classDef blue fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef green fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef amber fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef purple fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef rose fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef navy fill:#1e3a8a,stroke:#1e40af,stroke-width:3px,color:#ffffff,rx:12,ry:12
+    classDef teal fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    linkStyle default stroke:#64748b,stroke-width:2px
+```
 
 The platform compares original tender-stage information against actual execution and payment records, while independently examining relevant audit observations. It will also support review of **live** contractor requests (additional payments, extra quantities, rate revisions, extensions, scope changes) before authorized officials approve them.
 
@@ -155,7 +184,31 @@ All features below are ✅ **Implemented**.
 
 ## 5. Three Primary Document Categories
 
-![Three Primary Document Categories](document-categories.png)
+```mermaid
+flowchart TB
+    A["<b>📁 A. TENDER-STAGE DOCUMENTS</b><br/>─────────────<br/>Government estimate<br/>Contractor financial bid<br/>BOQ<br/>Tender conditions<br/>Technical bid<br/>Work order / agreement"]
+    B["<b>🏗️ B. EXECUTION & PAYMENT DOCUMENTS</b><br/>─────────────<br/>RA bills, final bill<br/>Measurement Books<br/>Revised BOQ<br/>Variations, approvals<br/>Invoices, test reports<br/>Completion, payments"]
+    C["<b>🔍 C. AUDIT DOCUMENTS</b><br/>─────────────<br/>CAG audit reports<br/>Department audit reports<br/>Departmental replies<br/>Recovery records<br/>Compliance reports"]
+    F{{"🔬 FORENSIC ENGINE"}}
+    R(["📋 Evidence-backed findings for human review"])
+    A -- "baseline" --> F
+    B -- "actuals" --> F
+    C -- "observations" --> F
+    F ==> R
+    class A blue
+    class B green
+    class C purple
+    class F navy
+    class R amber
+    classDef blue fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef green fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef amber fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef purple fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef rose fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef navy fill:#1e3a8a,stroke:#1e40af,stroke-width:3px,color:#ffffff,rx:12,ry:12
+    classDef teal fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    linkStyle default stroke:#64748b,stroke-width:2px
+```
 
 | Category | Establishes | Examples |
 |---|---|---|
@@ -171,11 +224,75 @@ The platform starts as a **modular monolith**. Microservices will not be introdu
 
 > The diagram below shows the system architecture.
 
-![System Architecture](system-architecture.png)
+```mermaid
+flowchart TB
+    subgraph SRC["🌐 PUBLIC SOURCES"]
+        direction LR
+        S1["🏛️ Karnataka<br/>e-Procurement"]
+        S2["📚 CAG Audit-I / II<br/>Karnataka"]
+        S3["🛣️ KPWD,<br/>Karnataka Govt portals"]
+        S4["🔗 data.gov.in, CPPP, GeM"]
+    end
+    ACQ["📥 <b>DATA ACQUISITION</b><br/>source adapters"]
+    subgraph REPO["🗄️ EVIDENCE REPOSITORY"]
+        direction LR
+        FS["📂 Original files<br/>local storage first"]
+        PG[("🐘 PostgreSQL")]
+    end
+    DI["🧠 <b>DOCUMENT INTELLIGENCE</b><br/>PDF parsing · OCR · tables<br/>classification · extraction"]
+    FE{{"🔬 <b>FORENSIC ENGINE</b><br/>Contract matching · Price · Quantity<br/>Payment · Claims · Audit"}}
+    AN["📈 <b>ANALYTICS</b><br/>anomaly detection<br/>explainable evidence scoring"]
+    API["⚡ <b>FastAPI BACKEND</b>"]
+    UI["🖥️ <b>React + TypeScript FRONTEND</b>"]
+    USER(["👤 Authorized reviewer"])
+    SRC --> ACQ ==> REPO
+    REPO -- "original documents" --> DI
+    DI -. "extracted fields<br/>page refs, confidence" .-> PG
+    REPO -- "database records" --> FE
+    FE ==> AN ==> API ==> UI ==> USER
+    class S1,S2,S3,S4 blue
+    class ACQ,DI teal
+    class FS,PG green
+    class FE navy
+    class AN purple
+    class API,UI amber
+    class USER rose
+    style SRC fill:#eff6ff,stroke:#2563eb,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    style REPO fill:#f0fdf4,stroke:#16a34a,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    classDef blue fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef green fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef amber fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef purple fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef rose fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef navy fill:#1e3a8a,stroke:#1e40af,stroke-width:3px,color:#ffffff,rx:12,ry:12
+    classDef teal fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    linkStyle default stroke:#64748b,stroke-width:2px
+```
 
 ### Contract-evidence data flow
 
-![Contract-evidence data flow](data-flow.png)
+```mermaid
+sequenceDiagram
+    autonumber
+    participant PS as 🌐 Public source
+    participant AQ as 📥 Acquisition
+    participant ER as 🗄️ Evidence repository
+    participant DI as 🧠 Document intelligence
+    participant CM as 🔗 Contract matching
+    participant HR as 👤 Human reviewer
+    participant FE as 🔬 Forensic engine
+
+    PS->>AQ: publicly accessible document
+    AQ->>ER: store original + source URL, timestamp, SHA-256
+    ER->>DI: original document
+    DI->>ER: extracted fields with page references and confidence
+    ER->>CM: documents and identifiers
+    CM->>HR: proposed contract grouping + confidence
+    HR->>CM: verify / correct
+    CM->>FE: verified contract record
+    FE->>HR: findings with formulas, sources, pages
+    HR->>ER: review decision recorded
+```
 
 ---
 
@@ -232,7 +349,44 @@ Extracts audit paragraphs and observation amounts, identifies departments, schem
 ### Module 8 — Contractor Claim and Live Contract Review
 Supports review of requests for additional payments, extra quantities, materials or resources, rate revisions, time extensions, design or scope changes, and specification deviations.
 
-![Claim Review Workflow](claim-review-workflow.png)
+```mermaid
+flowchart TB
+    subgraph G1["🧭 CONTEXT"]
+        direction LR
+        s1["1️⃣ Identify relevant contract clause"] --> s2["2️⃣ Identify approval authority"]
+    end
+    subgraph G2["📂 RETRIEVE EVIDENCE"]
+        direction LR
+        s3["3️⃣ Retrieve original BOQ and agreement"] --> s4["4️⃣ Retrieve previous approvals"] --> s5["5️⃣ Retrieve Measurement Book entries"] --> s6["6️⃣ Retrieve invoices and test reports"]
+    end
+    subgraph G3["🔎 ANALYZE THE REQUEST"]
+        direction LR
+        s7["7️⃣ Check requested quantity"] --> s8["8️⃣ Check requested rate"] --> s9["9️⃣ Compare applicable benchmarks"] --> s10["🔟 Examine reason for the request"]
+    end
+    subgraph G4["📝 CONCLUDE"]
+        direction LR
+        s11["1️⃣1️⃣ Identify missing evidence"] --> s12["1️⃣2️⃣ Generate evidence-backed review"]
+    end
+    OFF(["⚖️ Authorized official makes decision"])
+    G1 ==> G2 ==> G3 ==> G4 ==> OFF
+    class s1,s2 blue
+    class s3,s4,s5,s6 green
+    class s7,s8,s9,s10 amber
+    class s11,s12 purple
+    class OFF rose
+    style G1 fill:#eff6ff,stroke:#2563eb,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    style G2 fill:#f0fdf4,stroke:#16a34a,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    style G3 fill:#fffbeb,stroke:#d97706,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    style G4 fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    classDef blue fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef green fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef amber fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef purple fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef rose fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef navy fill:#1e3a8a,stroke:#1e40af,stroke-width:3px,color:#ffffff,rx:12,ry:12
+    classDef teal fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    linkStyle default stroke:#64748b,stroke-width:2px
+```
 
 The platform provides decision support. Final approval or rejection remains with authorized human officials.
 
@@ -256,28 +410,56 @@ Contract forensic reports, financial comparison reports, audit verification repo
 
 IPFI is intended to be built with an agent-based workflow using **Google Antigravity**, where supported. A central orchestrator coordinates specialist agents.
 
-```text
-                         +----------------------+
-                         |  Project Orchestrator |
-                         +-----------+----------+
-                                     |
-      +------------------------------+------------------------------+
-      |                              |                              |
-+-----+------------+      +----------+-----------+      +-----------+----------+
-| System Architect |      | UI/UX Design Lead    |      | Frontend Engineer    |
-+------------------+      +----------------------+      +----------------------+
-| Backend Engineer |      | Data Acquisition Eng.|      | OCR & Doc. Intell.   |
-|                  |      |                      |      | Engineer             |
-+------------------+      +----------------------+      +----------------------+
-| Procurement      |      | Audit Intelligence   |      | Data Science         |
-| Forensics Eng.   |      | Engineer             |      | Engineer             |
-+------------------+      +----------------------+      +----------------------+
-| QA & Testing Eng.|      | Security & Compliance|
-|                  |      | Engineer             |
-+------------------+      +----------------------+
-
-All 11 specialist agents report to the Project Orchestrator.
+```mermaid
+flowchart TB
+    ORC(["🎯 <b>Project Orchestrator</b>"])
+    subgraph ARCH["🏗️ ARCHITECTURE & INTERFACE"]
+        direction TB
+        a1["🧩 System Architect"]
+        a2["🎨 UI/UX Design Lead"]
+        a3["💻 Frontend Engineer"]
+    end
+    subgraph DATA["📦 DATA & BACKEND"]
+        direction TB
+        b1["⚙️ Backend Engineer"]
+        b2["📥 Data Acquisition Engineer"]
+        b3["🧠 OCR & Document Intelligence Engineer"]
+    end
+    subgraph INTEL["🔬 INTELLIGENCE"]
+        direction TB
+        c1["💼 Procurement Forensics Engineer"]
+        c2["📊 Audit Intelligence Engineer"]
+        c3["🤖 Data Science Engineer"]
+    end
+    subgraph ASSURE["🛡️ ASSURANCE"]
+        direction TB
+        d1["🧪 QA & Testing Engineer"]
+        d2["🔐 Security & Compliance Engineer"]
+    end
+    ORC ==> ARCH
+    ORC ==> DATA
+    ORC ==> INTEL
+    ORC ==> ASSURE
+    class ORC navy
+    class a1,a2,a3 blue
+    class b1,b2,b3 green
+    class c1,c2,c3 purple
+    class d1,d2 rose
+    style ARCH fill:#eff6ff,stroke:#2563eb,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    style DATA fill:#f0fdf4,stroke:#16a34a,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    style INTEL fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    style ASSURE fill:#fff1f2,stroke:#e11d48,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    classDef blue fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef green fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef amber fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef purple fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef rose fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef navy fill:#1e3a8a,stroke:#1e40af,stroke-width:3px,color:#ffffff,rx:12,ry:12
+    classDef teal fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    linkStyle default stroke:#64748b,stroke-width:2px
 ```
+
+*All 11 specialist agents report to the Project Orchestrator.*
 
 | Agent | Responsibilities |
 |---|---|
@@ -499,36 +681,35 @@ The first implementation focuses on Karnataka. The availability of each record t
 
 ## 14. Contract Matching Methodology
 
-```text
-                     +-----------------------+
-                     |   Incoming document   |
-                     +-----------+-----------+
-                                 |
-                                 v
-              +------------------------------------------+
-              | Primary identifier exact match?          |
-              | (Tender ID / Agreement No. / Work Order) |
-              +------------+-----------------+-----------+
-                           | Yes             | No
-                           v                 v
-              +-------------------+   +-----------------------------------+
-              | Candidate contract|   | Secondary matching signals:       |
-              | match             |   | contractor, department, project   |
-              +---------+---------+   | name, district, location, fin.   |
-                        |             | year -> fuzzy match + confidence  |
-                        |             +----------------+------------------+
-                        |                              |
-                        +--------------+---------------+
-                                       v
-                          +---------------------------+
-                          |    Human verification     |
-                          +------+------------+-------+
-                                 |            |
-                                 v            v
-                     +----------------+  +-----------------------+
-                     | Contract       |  | Conflict / duplicate  |
-                     | grouping       |  | flagged               |
-                     +----------------+  +-----------------------+
+```mermaid
+flowchart TB
+    DOC(["📄 Incoming document"])
+    Q{"🔑 Primary identifier exact match?<br/>Tender ID / Agreement No. / Work Order"}
+    YES["✅ Candidate contract match"]
+    NO["🔍 Secondary matching signals<br/>contractor · department · project name<br/>district · location · financial year<br/>➜ fuzzy match + confidence"]
+    HV{"👤 Human verification"}
+    GRP["🗂️ Contract grouping"]
+    FLAG["🚩 Conflict / duplicate flagged"]
+    DOC --> Q
+    Q -- "Yes" --> YES
+    Q -- "No" --> NO
+    YES --> HV
+    NO --> HV
+    HV ==> GRP
+    HV --> FLAG
+    class DOC blue
+    class Q,HV amber
+    class YES,GRP green
+    class NO purple
+    class FLAG rose
+    classDef blue fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef green fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef amber fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef purple fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef rose fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef navy fill:#1e3a8a,stroke:#1e40af,stroke-width:3px,color:#ffffff,rx:12,ry:12
+    classDef teal fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    linkStyle default stroke:#64748b,stroke-width:2px
 ```
 
 - **Primary matching** (exact identifiers wherever possible): Tender ID, agreement number, work order number.
@@ -598,25 +779,35 @@ Every document and finding should preserve:
 
 ## 17. Development Roadmap
 
-```text
-+------------+   +-----------+   +-------------+   +-------------+
-| Phase 0    |-->| Phase 1   |-->| Phase 2     |-->| Phase 3     |
-| Foundation |   | UI/UX     |   | Repository  |   | Acquisition |
-+------------+   +-----------+   +-------------+   +------+------+
-                                                          |
-   +------------------------------------------------------+
-   v
-+--------------+   +------------+   +------------+   +-----------+
-| Phase 4      |-->| Phase 5    |-->| Phase 6    |-->| Phase 7   |
-| Intelligence |   | Matching   |   | Forensics  |   | Audit     |
-+--------------+   +------------+   +------------+   +-----+-----+
-                                                           |
-   +-------------------------------------------------------+
-   v
-+------------+   +--------------+   +--------------+
-| Phase 8    |-->| Phase 9      |-->| Phase 10     |
-| Claims     |   | Analytics    |   | Reporting    |
-+------------+   +--------------+   +--------------+
+```mermaid
+flowchart LR
+    subgraph BUILD["🏗️ BUILD THE BASE"]
+        direction LR
+        p0["<b>Phase 0</b><br/>Foundation"] --> p1["<b>Phase 1</b><br/>UI/UX"] --> p2["<b>Phase 2</b><br/>Repository"] --> p3["<b>Phase 3</b><br/>Acquisition"]
+    end
+    subgraph ANALYZE["🔬 ANALYZE"]
+        direction LR
+        p4["<b>Phase 4</b><br/>Intelligence"] --> p5["<b>Phase 5</b><br/>Matching"] --> p6["<b>Phase 6</b><br/>Forensics"] --> p7["<b>Phase 7</b><br/>Audit"]
+    end
+    subgraph DELIVER["🚀 DELIVER"]
+        direction LR
+        p8["<b>Phase 8</b><br/>Claims"] --> p9["<b>Phase 9</b><br/>Analytics"] --> p10["<b>Phase 10</b><br/>Reporting"]
+    end
+    BUILD ==> ANALYZE ==> DELIVER
+    class p0,p1,p2,p3 blue
+    class p4,p5,p6,p7 purple
+    class p8,p9,p10 green
+    style BUILD fill:#eff6ff,stroke:#2563eb,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    style ANALYZE fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    style DELIVER fill:#f0fdf4,stroke:#16a34a,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    classDef blue fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef green fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef amber fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef purple fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef rose fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef navy fill:#1e3a8a,stroke:#1e40af,stroke-width:3px,color:#ffffff,rx:12,ry:12
+    classDef teal fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    linkStyle default stroke:#64748b,stroke-width:2px
 ```
 
 | Phase | Module | Goal | Status |
@@ -766,21 +957,30 @@ IPFI is an intelligence and decision-support system, **not** an automated legal 
 
 ## 25. Future Scope
 
-```text
-+---------------------+    +---------------------+    +---------------------+
-| STAGE 1             |    | STAGE 2             |    | STAGE 3             |
-| One real Karnataka  |--->| Multiple contracts, |--->| All accessible      |
-| contract            |    | selected departments|    | Karnataka records   |
-+---------------------+    +---------------------+    +----------+----------+
-                                                                 |
-   +-------------------------------------------------------------+
-   v
-+---------------------+    +---------------------+    +---------------------+
-| STAGE 4             |    | STAGE 5             |    | STAGE 6             |
-| Ongoing monitoring  |--->| Other Indian states |--->| Indian Government   |
-| & claim review      |    |                     |    | Procurement Forensic|
-|                     |    |                     |    | Intelligence Platf. |
-+---------------------+    +---------------------+    +---------------------+
+```mermaid
+flowchart LR
+    subgraph KA["🏛️ KARNATAKA"]
+        direction LR
+        f1["<b>STAGE 1</b><br/>One real Karnataka contract"] --> f2["<b>STAGE 2</b><br/>Multiple contracts,<br/>selected departments"] --> f3["<b>STAGE 3</b><br/>All accessible<br/>Karnataka records"] --> f4["<b>STAGE 4</b><br/>Ongoing monitoring<br/>& claim review"]
+    end
+    subgraph NAT["🇮🇳 NATIONWIDE"]
+        direction LR
+        f5["<b>STAGE 5</b><br/>Other Indian states"] --> f6["<b>STAGE 6</b><br/>Indian Government Procurement<br/>Forensic Intelligence Platform"]
+    end
+    KA ==> NAT
+    class f1,f2,f3,f4 blue
+    class f5 purple
+    class f6 navy
+    style KA fill:#eff6ff,stroke:#2563eb,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    style NAT fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px,stroke-dasharray:6 4,color:#1e293b
+    classDef blue fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef green fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef amber fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef purple fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef rose fill:#ffe4e6,stroke:#e11d48,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    classDef navy fill:#1e3a8a,stroke:#1e40af,stroke-width:3px,color:#ffffff,rx:12,ry:12
+    classDef teal fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1e293b,rx:10,ry:10
+    linkStyle default stroke:#64748b,stroke-width:2px
 ```
 
 Planned directions (🗓️ Planned):
